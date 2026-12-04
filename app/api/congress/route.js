@@ -300,7 +300,10 @@ export async function GET(request) {
     if (type === 'member') {
       const data = await cFetch(`/member/${bioguideId}`)
       const m = data.member
-      const termItems = m.terms?.item || []
+      // The member-detail endpoint returns terms as an array; list endpoints wrap
+      // them as { item: [...] }. Reading only .item made every senator opened by
+      // direct link show as "U.S. Representative".
+      const termItems = Array.isArray(m.terms) ? m.terms : (m.terms?.item || [])
       const latestTerm = termItems[termItems.length - 1] || {}
       const memberChamber = latestTerm.chamber || ''
       const isSenator = memberChamber.toLowerCase().includes('senate')
